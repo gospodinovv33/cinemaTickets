@@ -1,54 +1,60 @@
-﻿using cinemaTickets.Data;
+﻿
 using cinemaTickets.Data.Services;
-using cinemaTickets.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Controllers
 {
     public class MoviesController : Controller
     {
         private readonly IMoviesService _service;
-        public MoviesController(IMoviesService db)
+
+        public MoviesController(IMoviesService service)
         {
-            _service = db;
+            _service = service;
         }
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index(
+            CancellationToken cancellationToken)
         {
-            var allMovies = await _service.GetAll();
+            var allMovies = await _service.GetAllAsync(cancellationToken);
+
             return View(allMovies);
         }
-  
 
-        public async Task<IActionResult> Filter(string searchString)
+        public async Task<IActionResult> Filter(
+            string? searchString,
+            CancellationToken cancellationToken)
         {
-            var allMovies = await _service.GetAll();
+            var allMovies = await _service.GetAllAsync(cancellationToken);
 
-            if (!string.IsNullOrEmpty(searchString))
+            if (!string.IsNullOrWhiteSpace(searchString))
             {
-                //var filteredResult = allMovies.Where(n => n.Name.ToLower().Contains(searchString.ToLower()) || n.Description.ToLower().Contains(searchString.ToLower())).ToList();
-
-                var filteredResultNew = allMovies.Where(n => string.Equals(n.Name, searchString, StringComparison.CurrentCultureIgnoreCase) || string.Equals(n.Description, searchString, StringComparison.CurrentCultureIgnoreCase)).ToList();
-
-                return View("Index", filteredResultNew);
+                allMovies = allMovies
+                    .Where(m =>
+                        (m.Name != null && m.Name.Contains(
+                            searchString,
+                            StringComparison.OrdinalIgnoreCase)) ||
+                        (m.Description != null && m.Description.Contains(
+                            searchString,
+                            StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
             }
 
             return View("Index", allMovies);
         }
 
-        //GET: Movies/Details/1
         [AllowAnonymous]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(
+            int id,
+            CancellationToken cancellationToken)
         {
-            var movieDetail = await _service.GetById(id);
-            return View(movieDetail);
+            var movie = await _service.GetByIdAsync(id, cancellationToken);
+
+            if (movie == null)
+                return NotFound();
+
+            return View(movie);
         }
-
-        //GET: Movies/Create
-       
-
-        
     }
 }

@@ -1,46 +1,70 @@
-﻿using cinemaTickets.Models;
+﻿
+using cinemaTickets.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Data.Services
 {
-    public class ProducersService:IProducersService
+    public class ProducersService : IProducersService
     {
         private readonly ApplicationDbContext _db;
+
         public ProducersService(ApplicationDbContext db)
         {
             _db = db;
         }
-        public async Task<IEnumerable<Producer>> GetAll()
+
+        public async Task<IEnumerable<Producer>> GetAllAsync(
+            CancellationToken cancellationToken = default)
         {
-            var allProducers = await _db.Producers.ToListAsync();
-            return allProducers;
-        }
-        public void Add(Producer producer)
-        {
-            _db.Producers.Add(producer);
-            _db.SaveChanges();
+            return await _db.Producers
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task Delete(int Id)
+        public async Task<Producer?> GetByIdAsync(
+            int id,
+            CancellationToken cancellationToken = default)
         {
-            var producer = await _db.Actors.FirstOrDefaultAsync(n => n.Id == Id);
-            _db.Actors.Remove(producer);
-            await _db.SaveChangesAsync();
+            return await _db.Producers
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         }
 
-
-
-        public async Task<Producer> GetById(int id)
+        public async Task AddAsync(
+            Producer producer,
+            CancellationToken cancellationToken = default)
         {
-            var producer = await _db.Producers.FirstOrDefaultAsync(x => x.Id == id);
-            return producer;
+            await _db.Producers.AddAsync(producer, cancellationToken);
+            await _db.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<Producer> Update(int Id, Producer newProducer)
+        public async Task UpdateAsync(
+            int id,
+            Producer newProducer,
+            CancellationToken cancellationToken = default)
         {
-            _db.Producers.Update(newProducer);
-            _db.SaveChangesAsync();
-            return newProducer;
+            var producer = await _db.Producers
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+            if (producer == null)
+                throw new KeyNotFoundException($"Producer with ID {id} was not found.");
+
+            _db.Entry(producer).CurrentValues.SetValues(newProducer);
+
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task DeleteAsync(
+            int id,
+            CancellationToken cancellationToken = default)
+        {
+            var producer = await _db.Producers
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+            if (producer == null)
+                return;
+
+            _db.Producers.Remove(producer);
+
+            await _db.SaveChangesAsync(cancellationToken);
         }
     }
 }

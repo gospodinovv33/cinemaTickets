@@ -1,13 +1,28 @@
-﻿using cinemaTickets.Models;
+﻿
+using cinemaTickets.Models;
 
 namespace cinemaTickets.Data.Services
 {
     public interface IMoviesService
     {
-        Task<IEnumerable<Movie>> GetAll();
-        Task<Movie> GetById(int id);
-        void Add(Movie movie);
-        Task<Movie> Update(int Id, Movie newMovie);
-        Task Delete(int Id);
+        Task<IEnumerable<Movie>> GetAllAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<Movie?> GetByIdAsync(
+            int id,
+            CancellationToken cancellationToken = default);
+
+        Task AddAsync(
+            Movie movie,
+            CancellationToken cancellationToken = default);
+
+        Task UpdateAsync(
+            int id,
+            Movie newMovie,
+            CancellationToken cancellationToken = default);
+
+        Task DeleteAsync(
+            int id,
+            CancellationToken cancellationToken = default);
     }
 }

@@ -1,18 +1,21 @@
 ﻿using cinemaTickets.Data.Enums;
 using cinemaTickets.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 
 namespace cinemaTickets.Data
 {
     public class ApplicationDbInitializer
     {
-        public static void Seed(IApplicationBuilder applicationBuilder)
+        public static async Task SeedAsync(IApplicationBuilder applicationBuilder)
+{
+        using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
         {
-            using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
-            {
-                var db = serviceScope.ServiceProvider.GetService<ApplicationDbContext>();
+            var db = serviceScope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
 
-                db.Database.EnsureCreated();
+            await db.Database.MigrateAsync();
 
                 //Cinema
                 if (!db.Cinemas.Any())
@@ -50,7 +53,7 @@ namespace cinemaTickets.Data
                             Description = "This is the description of the first cinema"
                         },
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync();
                 }
                 //Actors
                 if (!db.Actors.Any())
@@ -89,7 +92,7 @@ namespace cinemaTickets.Data
                             ProfilePictureURL = "http://dotnethow.net/images/actors/actor-5.jpeg"
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync();
                 }
                 //Producers
                 if (!db.Producers.Any())
@@ -128,7 +131,7 @@ namespace cinemaTickets.Data
                             ProfilePictureURL = "http://dotnethow.net/images/producers/producer-5.jpeg"
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync();
                 }
                 //Movies
                 if (!db.Movies.Any())
@@ -139,7 +142,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "Life",
                             Description = "This is the Life movie description",
-                            Price = 39.50,
+                            Price = 39.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-3.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(10),
@@ -151,7 +154,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "The Shawshank Redemption",
                             Description = "This is the Shawshank Redemption description",
-                            Price = 29.50,
+                            Price = 29.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-1.jpeg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(3),
@@ -163,7 +166,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "Ghost",
                             Description = "This is the Ghost movie description",
-                            Price = 39.50,
+                            Price = 39.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-4.jpeg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(7),
@@ -175,7 +178,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "Race",
                             Description = "This is the Race movie description",
-                            Price = 39.50,
+                            Price = 39.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-6.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-5),
@@ -187,7 +190,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "Scoob",
                             Description = "This is the Scoob movie description",
-                            Price = 39.50,
+                            Price = 39.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-7.jpeg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-2),
@@ -199,7 +202,7 @@ namespace cinemaTickets.Data
                         {
                             Name = "Cold Soles",
                             Description = "This is the Cold Soles movie description",
-                            Price = 39.50,
+                            Price = 39.50m,
                             ImageURL = "http://dotnethow.net/images/movies/movie-8.jpeg",
                             StartDate = DateTime.Now.AddDays(3),
                             EndDate = DateTime.Now.AddDays(20),
@@ -208,7 +211,7 @@ namespace cinemaTickets.Data
                             MovieCategory = MovieCategory.Drama
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync();
                 }
                 //Actors & Movies
                 if (!db.Actors_Movies.Any())
@@ -309,7 +312,7 @@ namespace cinemaTickets.Data
                             MovieId = 6
                         },
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync();
                 }
             }
 
