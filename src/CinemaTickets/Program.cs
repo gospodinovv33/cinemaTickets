@@ -46,3 +46,5 @@ app.MapControllerRoute(
 await ApplicationDbInitializer.SeedAsync(app);
 
 app.Run();
+
+public partial class Program { }

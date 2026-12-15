@@ -9,13 +9,13 @@ namespace cinemaTickets.Data
     public class ApplicationDbInitializer
     {
         public static async Task SeedAsync(IApplicationBuilder applicationBuilder)
-{
-        using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
         {
-            var db = serviceScope.ServiceProvider
-            .GetRequiredService<ApplicationDbContext>();
+            using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
+            {
+                var db = serviceScope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
 
-            await db.Database.MigrateAsync();
+                await db.Database.MigrateAsync();
 
                 //Cinema
                 if (!db.Cinemas.Any())
