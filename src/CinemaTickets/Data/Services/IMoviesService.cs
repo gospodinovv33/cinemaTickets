@@ -6,6 +6,11 @@ namespace cinemaTickets.Data.Services
     public interface IMoviesService
     {
         Task<IEnumerable<Movie>> GetAllAsync(
+            string? searchString = null,
+            CancellationToken cancellationToken = default);
+
+        Task<IEnumerable<Movie>> SearchAsync(
+            string searchString,
             CancellationToken cancellationToken = default);
 
         Task<Movie?> GetByIdAsync(

@@ -25,7 +25,7 @@ public class ProducersServiceTests
 
         var producer = new Producer
         {
-            Id = 2,
+            Id = 1,
             FullName = "Test Producer",
             Bio = "Producer biography",
             ProfilePictureURL = "producer.jpg"

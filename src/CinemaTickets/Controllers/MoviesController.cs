@@ -15,34 +15,26 @@ namespace cinemaTickets.Controllers
         }
 
         public async Task<IActionResult> Index(
-            CancellationToken cancellationToken)
-        {
-            var allMovies = await _service.GetAllAsync(cancellationToken);
+    CancellationToken cancellationToken)
+{
+    var allMovies = await _service.GetAllAsync(
+        cancellationToken: cancellationToken);
 
-            return View(allMovies);
-        }
+    return View(allMovies);
+}
+
 
         public async Task<IActionResult> Filter(
-            string? searchString,
-            CancellationToken cancellationToken)
-        {
-            var allMovies = await _service.GetAllAsync(cancellationToken);
+    string? searchString,
+    CancellationToken cancellationToken)
+{
+    var allMovies = await _service.GetAllAsync(
+        searchString,
+        cancellationToken);
 
-            if (!string.IsNullOrWhiteSpace(searchString))
-            {
-                allMovies = allMovies
-                    .Where(m =>
-                        (m.Name != null && m.Name.Contains(
-                            searchString,
-                            StringComparison.OrdinalIgnoreCase)) ||
-                        (m.Description != null && m.Description.Contains(
-                            searchString,
-                            StringComparison.OrdinalIgnoreCase)))
-                    .ToList();
-            }
+    return View("Index", allMovies);
+}
 
-            return View("Index", allMovies);
-        }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(

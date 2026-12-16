@@ -14,12 +14,21 @@ namespace cinemaTickets.Data.Services
         }
 
         public async Task<IEnumerable<Movie>> GetAllAsync(
-            CancellationToken cancellationToken = default)
-        {
-            return await _db.Movies
-                .Include(x => x.Cinema)
-                .ToListAsync(cancellationToken);
-        }
+    string? searchString = null,
+    CancellationToken cancellationToken = default)
+{
+    IQueryable<Movie> movies = _db.Movies
+        .Include(x => x.Cinema);
+
+    if (!string.IsNullOrWhiteSpace(searchString))
+    {
+        movies = movies.Where(m =>
+            m.Name.Contains(searchString) ||
+            m.Description.Contains(searchString));
+    }
+
+    return await movies.ToListAsync(cancellationToken);
+}
 
         public async Task<Movie?> GetByIdAsync(
             int id,
@@ -68,5 +77,24 @@ namespace cinemaTickets.Data.Services
 
             await _db.SaveChangesAsync(cancellationToken);
         }
+
+
+        public async Task<IEnumerable<Movie>> SearchAsync(
+            string searchString,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(searchString))
+                return await GetAllAsync(
+    searchString: searchString,
+    cancellationToken: cancellationToken);
+
+            return await _db.Movies
+            .Include(m => m.Cinema)
+            .Where(m =>
+                (m.Name != null && m.Name.Contains(searchString)) ||
+                (m.Description != null && m.Description.Contains(searchString)))
+            .ToListAsync(cancellationToken);
+        }
+
     }
 }
