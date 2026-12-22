@@ -16,24 +16,24 @@ namespace cinemaTickets.Controllers
 
         public async Task<IActionResult> Index(
     CancellationToken cancellationToken)
-{
-    var allMovies = await _service.GetAllAsync(
-        cancellationToken: cancellationToken);
+        {
+            var allMovies = await _service.GetAllAsync(
+                cancellationToken: cancellationToken);
 
-    return View(allMovies);
-}
+            return View(allMovies);
+        }
 
 
         public async Task<IActionResult> Filter(
     string? searchString,
     CancellationToken cancellationToken)
-{
-    var allMovies = await _service.GetAllAsync(
-        searchString,
-        cancellationToken);
+        {
+            var allMovies = await _service.GetAllAsync(
+                searchString,
+                cancellationToken);
 
-    return View("Index", allMovies);
-}
+            return View("Index", allMovies);
+        }
 
 
         [AllowAnonymous]

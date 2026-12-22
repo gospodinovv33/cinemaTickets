@@ -16,19 +16,19 @@ namespace cinemaTickets.Data.Services
         public async Task<IEnumerable<Movie>> GetAllAsync(
     string? searchString = null,
     CancellationToken cancellationToken = default)
-{
-    IQueryable<Movie> movies = _db.Movies
-        .Include(x => x.Cinema);
+        {
+            IQueryable<Movie> movies = _db.Movies
+                .Include(x => x.Cinema);
 
-    if (!string.IsNullOrWhiteSpace(searchString))
-    {
-        movies = movies.Where(m =>
-            m.Name.Contains(searchString) ||
-            m.Description.Contains(searchString));
-    }
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                movies = movies.Where(m =>
+                    m.Name.Contains(searchString) ||
+                    m.Description.Contains(searchString));
+            }
 
-    return await movies.ToListAsync(cancellationToken);
-}
+            return await movies.ToListAsync(cancellationToken);
+        }
 
         public async Task<Movie?> GetByIdAsync(
             int id,
